@@ -1,6 +1,8 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../routes.dart';
 import '../providers/announcement_providers.dart';
 
@@ -36,8 +38,10 @@ class AnnouncementPage extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.blue.shade100,
                   borderRadius: BorderRadius.circular(6),
@@ -82,10 +86,7 @@ class AnnouncementPage extends ConsumerWidget {
               const Divider(height: 32),
               Text(
                 data.body,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.5,
-                ),
+                style: const TextStyle(fontSize: 15, height: 1.5),
               ),
               const SizedBox(height: 32),
               Card(

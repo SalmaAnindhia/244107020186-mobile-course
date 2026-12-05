@@ -20,10 +20,10 @@ class AnnouncementModel extends Announcement {
       );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'date': date,
-        'body': body,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'date': date,
+    'body': body,
+  };
 }

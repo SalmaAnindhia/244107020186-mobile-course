@@ -1,6 +1,8 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'route_from_message.dart';
+
 final _local = FlutterLocalNotificationsPlugin();
 
 String? pendingDeepLink;
@@ -69,7 +71,7 @@ class PushService {
     // Foreground: sistem tidak menampilkan banner otomatis,
     // jadi tampilkan manual via local notification.
     FirebaseMessaging.onMessage.listen((message) async {
-      final route = message.data['route'] ?? '/';
+      final route = routeFromMessage(message.data);
       const androidDetails = AndroidNotificationDetails(
         'pengumuman',
         'Pengumuman Kampus',
@@ -87,14 +89,14 @@ class PushService {
 
     // Background -> diklik.
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      go(message.data['route'] ?? '/');
+      go(routeFromMessage(message.data));
     });
   }
 
   static Future<void> handleTerminated(void Function(String route) go) async {
     // Terminated -> dibuka dari notifikasi.
     final initial = await FirebaseMessaging.instance.getInitialMessage();
-    if (initial != null) go(initial.data['route'] ?? '/');
+    if (initial != null) go(routeFromMessage(initial.data));
     if (pendingDeepLink != null) go(pendingDeepLink!);
   }
 }

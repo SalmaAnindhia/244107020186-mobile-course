@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/usecases/login_use_case.dart';
@@ -17,13 +18,13 @@ final logoutUseCaseProvider = Provider<LogoutUseCase>(
   (ref) => LogoutUseCase(ref.watch(authRepositoryProvider)),
 );
 
-final authStateProvider =
-    AsyncNotifierProvider<AuthNotifier, bool>(AuthNotifier.new);
+final authStateProvider = AsyncNotifierProvider<AuthNotifier, bool>(
+  AuthNotifier.new,
+);
 
 class AuthNotifier extends AsyncNotifier<bool> {
   @override
-  Future<bool> build() =>
-      ref.watch(authRepositoryProvider).isLoggedIn();
+  Future<bool> build() => ref.watch(authRepositoryProvider).isLoggedIn();
 
   Future<void> login(String email, String password) async {
     state = const AsyncLoading();
@@ -36,7 +37,10 @@ class AuthNotifier extends AsyncNotifier<bool> {
   }
 
   Future<void> logout() async {
-    await ref.read(logoutUseCaseProvider)();
-    ref.invalidateSelf();
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async {
+      await ref.read(logoutUseCaseProvider)();
+      return false;
+    });
   }
 }

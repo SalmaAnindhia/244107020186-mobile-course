@@ -1,5 +1,7 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/auth_providers.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -14,7 +16,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController(text: 'salma@polinema.ac.id');
   final _passwordController = TextEditingController(text: 'password123');
   bool _obscurePassword = true;
-  String? _errorMessage;
 
   @override
   void dispose() {
@@ -26,26 +27,18 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() {
-      _errorMessage = null;
-    });
-
-    try {
-      await ref.read(authStateProvider.notifier).login(
-            _emailController.text.trim(),
-            _passwordController.text,
-          );
-    } catch (e) {
-      setState(() {
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-      });
-    }
+    await ref
+        .read(authStateProvider.notifier)
+        .login(_emailController.text.trim(), _passwordController.text);
   }
 
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authStateProvider);
     final isLoading = authState.isLoading;
+    final errorMessage = authState.hasError
+        ? authState.error.toString().replaceAll('Exception: ', '')
+        : null;
 
     return Scaffold(
       body: SafeArea(
@@ -85,13 +78,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         const Text(
                           'Sistem Autentikasi Aman & Push Messaging',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey,
-                          ),
+                          style: TextStyle(fontSize: 13, color: Colors.grey),
                         ),
                         const SizedBox(height: 24),
-                        if (_errorMessage != null)
+                        if (errorMessage != null)
                           Container(
                             padding: const EdgeInsets.all(12),
                             margin: const EdgeInsets.only(bottom: 16),
@@ -102,11 +92,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                             child: Row(
                               children: [
-                                const Icon(Icons.error_outline, color: Colors.red),
+                                const Icon(
+                                  Icons.error_outline,
+                                  color: Colors.red,
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    _errorMessage!,
+                                    errorMessage,
                                     style: const TextStyle(
                                       color: Colors.red,
                                       fontSize: 13,
@@ -141,9 +134,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             prefixIcon: const Icon(Icons.lock_outline),
                             border: const OutlineInputBorder(),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscurePassword
-                                  ? Icons.visibility_off
-                                  : Icons.visibility),
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                              ),
                               onPressed: () {
                                 setState(() {
                                   _obscurePassword = !_obscurePassword;
@@ -171,7 +166,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ? const SizedBox(
                                   height: 20,
                                   width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Text(
                                   'Masuk ke Akun',

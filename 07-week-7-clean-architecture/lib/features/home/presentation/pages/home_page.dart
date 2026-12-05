@@ -1,7 +1,10 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../messaging/push_service.dart';
+
+import '../../../../core/token_mask.dart';
+import '../../../../messaging/push_providers.dart';
 import '../../../../routes.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
@@ -16,9 +19,6 @@ class _HomePageState extends ConsumerState<HomePage> {
   String _token = '(belum ada)';
   final List<String> _log = [];
 
-  // Tampilkan 12 karakter pertama saja, jangan pernah token penuh.
-  String _mask(String t) => t.length > 12 ? '${t.substring(0, 12)}...' : t;
-
   @override
   void initState() {
     super.initState();
@@ -27,16 +27,20 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Future<void> _initToken() async {
     try {
-      await PushService.initFcmToken(onToken: (token) async {
-        if (!mounted) return;
-        setState(() {
-          _token = _mask(token);
-          _log.add(
-            '${TimeOfDay.now().format(context)} token dikirim ke '
-            'POST /devices: ${_mask(token)}',
-          );
-        });
-      });
+      final initFcmToken = ref.read(fcmTokenInitializerProvider);
+      await initFcmToken(
+        onToken: (token) async {
+          if (!mounted) return;
+          final masked = maskToken(token);
+          setState(() {
+            _token = masked;
+            _log.add(
+              '${TimeOfDay.now().format(context)} token dikirim ke '
+              'POST /devices: $masked',
+            );
+          });
+        },
+      );
     } catch (e) {
       if (!mounted) return;
       setState(() => _log.add('Gagal ambil token: $e'));
@@ -60,8 +64,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('DEBUG',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('DEBUG', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Text('FCM token: $_token'),
             const SizedBox(height: 8),

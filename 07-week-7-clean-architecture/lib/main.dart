@@ -1,7 +1,9 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_core/firebase_core.dart';
+
 import 'messaging/push_service.dart';
 import 'features/auth/presentation/providers/auth_providers.dart';
 import 'features/auth/presentation/pages/login_page.dart';
@@ -47,15 +49,11 @@ void main() async {
         path: Routes.login,
         builder: (context, state) => const LoginPage(),
       ),
-      GoRoute(
-        path: Routes.home,
-        builder: (context, state) => const HomePage(),
-      ),
+      GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
       GoRoute(
         path: Routes.announcement,
-        builder: (context, state) => AnnouncementPage(
-          id: state.pathParameters['id'] ?? '1',
-        ),
+        builder: (context, state) =>
+            AnnouncementPage(id: state.pathParameters['id'] ?? '1'),
       ),
     ],
   );
