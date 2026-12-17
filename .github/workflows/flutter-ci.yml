@@ -1,0 +1,70 @@
+name: Flutter CI/CD (Week 13)
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - '13-week-13-ci-cd-automation/**'
+      - '.github/workflows/flutter-ci.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - '13-week-13-ci-cd-automation/**'
+      - '.github/workflows/flutter-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 13-week-13-ci-cd-automation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze --fatal-infos
+      - run: flutter test --coverage
+      - run: flutter test -d flutter-tester integration_test/app_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: week13-coverage-lcov
+          path: 13-week-13-ci-cd-automation/coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 7
+
+  build-android-release:
+    needs: verify-and-test
+    runs-on: ubuntu-latest
+    if: hashFiles('13-week-13-ci-cd-automation/android/app/build.gradle*') != ''
+    defaults:
+      run:
+        working-directory: 13-week-13-ci-cd-automation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-builds
+          path: |
+            13-week-13-ci-cd-automation/build/app/outputs/flutter-apk/app-release.apk
+            13-week-13-ci-cd-automation/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
