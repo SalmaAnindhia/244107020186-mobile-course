@@ -49,3 +49,5 @@ app.*.map.json
 
 **/build/
 **/.dart_tool/
+
+.flutter_tmp/
